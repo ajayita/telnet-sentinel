@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'package:telnet_sentinel/transport/telnet_transport.dart';
-import 'package:telnet_sentinel/models/audit_result.dart';
-import 'package:telnet_sentinel/models/telnet_event.dart';
-import 'package:telnet_sentinel/state/negotiation_state_manager.dart';
-import 'package:telnet_sentinel/probes/probe_interface.dart';
+import 'package:telnet_sentinel/src/transport/telnet_transport.dart';
+import 'package:telnet_sentinel/src/models/audit_result.dart';
+import 'package:telnet_sentinel/src/models/telnet_event.dart';
+import 'package:telnet_sentinel/src/state/negotiation_state_manager.dart';
+import 'package:telnet_sentinel/src/probes/probe_interface.dart';
 
 class NegotiationLoopProbe implements Probe {
   @override
@@ -25,6 +25,7 @@ class NegotiationLoopProbe implements Probe {
 
     final subscription = transport.events.listen(
       (event) {
+        if (completer.isCompleted) return;
         if (event.type == TelnetEventType.iac) {
           stateManager.handleCommand(event.bytes);
 
