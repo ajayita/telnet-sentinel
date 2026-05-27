@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:telnet_sentinel/models/gmcp_event.dart';
+import 'package:telnet_sentinel/src/models/gmcp_event.dart';
 
 class GmcpParser {
   /// Parses raw GMCP subnegotiation bytes into a [GmcpEvent].

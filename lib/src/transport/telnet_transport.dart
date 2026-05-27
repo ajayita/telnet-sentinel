@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:telnet_sentinel/models/telnet_event.dart';
+import 'package:telnet_sentinel/src/models/telnet_event.dart';
 
 class TelnetTransport {
   final RawSocket _socket;
