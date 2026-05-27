@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:telnet_sentinel/transport/telnet_transport.dart';
-import 'package:telnet_sentinel/models/audit_result.dart';
-import 'package:telnet_sentinel/probes/probe_interface.dart';
+import 'package:telnet_sentinel/src/transport/telnet_transport.dart';
+import 'package:telnet_sentinel/src/models/audit_result.dart';
+import 'package:telnet_sentinel/src/probes/probe_interface.dart';
 
 class MalformedIacProbe implements Probe {
   @override

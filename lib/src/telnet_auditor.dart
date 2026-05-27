@@ -1,18 +1,18 @@
 import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
-import 'package:telnet_sentinel/transport/telnet_transport.dart';
-import 'package:telnet_sentinel/models/telnet_event.dart';
-import 'package:telnet_sentinel/models/audit_report.dart';
-import 'package:telnet_sentinel/models/audit_result.dart';
-import 'package:telnet_sentinel/probes/probe_interface.dart';
-import 'package:telnet_sentinel/probes/handshake_probe.dart';
-import 'package:telnet_sentinel/probes/ayt_probe.dart';
-import 'package:telnet_sentinel/probes/binary_mode_probe.dart';
-import 'package:telnet_sentinel/probes/gmcp_probe.dart';
-import 'package:telnet_sentinel/probes/mccp_probe.dart';
-import 'package:telnet_sentinel/probes/malformed_iac_probe.dart';
-import 'package:telnet_sentinel/probes/negotiation_loop_probe.dart';
+import 'package:telnet_sentinel/src/transport/telnet_transport.dart';
+import 'package:telnet_sentinel/src/models/telnet_event.dart';
+import 'package:telnet_sentinel/src/models/audit_report.dart';
+import 'package:telnet_sentinel/src/models/audit_result.dart';
+import 'package:telnet_sentinel/src/probes/probe_interface.dart';
+import 'package:telnet_sentinel/src/probes/handshake_probe.dart';
+import 'package:telnet_sentinel/src/probes/ayt_probe.dart';
+import 'package:telnet_sentinel/src/probes/binary_mode_probe.dart';
+import 'package:telnet_sentinel/src/probes/gmcp_probe.dart';
+import 'package:telnet_sentinel/src/probes/mccp_probe.dart';
+import 'package:telnet_sentinel/src/probes/malformed_iac_probe.dart';
+import 'package:telnet_sentinel/src/probes/negotiation_loop_probe.dart';
 
 /// A high-level facade for executing diagnostic audits on a target Telnet server.
 ///
