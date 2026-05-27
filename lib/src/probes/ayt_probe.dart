@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:telnet_sentinel/transport/telnet_transport.dart';
-import 'package:telnet_sentinel/models/audit_result.dart';
-import 'package:telnet_sentinel/models/telnet_event.dart';
-import 'package:telnet_sentinel/state/negotiation_state_manager.dart';
-import 'package:telnet_sentinel/probes/probe_interface.dart';
+import 'package:telnet_sentinel/src/transport/telnet_transport.dart';
+import 'package:telnet_sentinel/src/models/audit_result.dart';
+import 'package:telnet_sentinel/src/models/telnet_event.dart';
+import 'package:telnet_sentinel/src/state/negotiation_state_manager.dart';
+import 'package:telnet_sentinel/src/probes/probe_interface.dart';
 
 class AytProbe implements Probe {
   @override
@@ -13,6 +13,8 @@ class AytProbe implements Probe {
   @override
   Future<AuditResult> run(TelnetTransport transport) async {
     final completer = Completer<AuditResult>();
+    bool aytSent = false;
+    Timer? drainTimer;
 
     final stateManager = NegotiationStateManager(
       onSend: (bytes) => transport.write(bytes),
@@ -20,6 +22,10 @@ class AytProbe implements Probe {
 
     final subscription = transport.events.listen(
       (event) {
+        if (!aytSent) {
+          // Drain any welcome banner sent by server immediately on connection
+          return;
+        }
         if (!completer.isCompleted) {
           if (event.type == TelnetEventType.iac) {
             stateManager.handleCommand(event.bytes);
@@ -52,11 +58,38 @@ class AytProbe implements Probe {
           );
         }
       },
+      onDone: () {
+        if (!completer.isCompleted) {
+          completer.complete(
+            AuditResult(
+              name,
+              AuditStatus.fail,
+              'Connection abruptly closed by server.',
+            ),
+          );
+        }
+      },
     );
 
     try {
-      // Send IAC AYT (255, 246)
-      transport.write(Uint8List.fromList([255, 246]));
+      // Drain welcome banner for 200ms before sending AYT
+      drainTimer = Timer(const Duration(milliseconds: 200), () {
+        try {
+          // Send IAC AYT (255, 246)
+          transport.write(Uint8List.fromList([255, 246]));
+          aytSent = true;
+        } catch (e) {
+          if (!completer.isCompleted) {
+            completer.complete(
+              AuditResult(
+                name,
+                AuditStatus.fail,
+                'Error sending AYT command: $e',
+              ),
+            );
+          }
+        }
+      });
 
       return await completer.future.timeout(
         const Duration(seconds: 5),
@@ -82,6 +115,7 @@ class AytProbe implements Probe {
         'Exception during AYT probe: $e',
       );
     } finally {
+      drainTimer?.cancel();
       await subscription.cancel();
     }
   }

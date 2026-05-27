@@ -2,17 +2,24 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:telnet_sentinel/models/telnet_event.dart';
+import 'package:telnet_sentinel/src/models/telnet_event.dart';
 
 class TelnetTransport {
   final RawSocket _socket;
   final StreamController<TelnetEvent> _controller =
       StreamController<TelnetEvent>.broadcast();
   final List<int> _pendingBytes = [];
+  final List<int> _rawBytesExchanged = [];
 
   bool _isDecompressing = false;
   ByteConversionSink? _decompressorSink;
   bool _isProcessing = false;
+
+  List<int> get rawBytesExchanged => List.unmodifiable(_rawBytesExchanged);
+
+  void clearRawBytes() {
+    _rawBytesExchanged.clear();
+  }
 
   TelnetTransport(this._socket) {
     _socket.listen(_onSocketEvent, onDone: _onDone, onError: _onError);
@@ -22,13 +29,42 @@ class TelnetTransport {
 
   void _onSocketEvent(RawSocketEvent event) {
     if (event == RawSocketEvent.read) {
-      final bytes = _socket.read();
-      if (bytes != null) {
-        if (_isDecompressing) {
-          _decompressorSink?.add(bytes);
-        } else {
-          _processBytes(bytes);
+      try {
+        int avail = 0;
+        try {
+          avail = _socket.available();
+        } catch (_) {
+          // If available() throws/is not supported (e.g. basic mocks), read once fallback
+          final bytes = _socket.read();
+          if (bytes != null && bytes.isNotEmpty) {
+            _rawBytesExchanged.addAll(bytes);
+            if (_isDecompressing) {
+              _decompressorSink?.add(bytes);
+            } else {
+              _processBytes(bytes);
+            }
+          }
+          return;
         }
+
+        while (avail > 0) {
+          final bytes = _socket.read();
+          if (bytes == null || bytes.isEmpty) break;
+          _rawBytesExchanged.addAll(bytes);
+          if (_isDecompressing) {
+            _decompressorSink?.add(bytes);
+          } else {
+            _processBytes(bytes);
+          }
+          try {
+            avail = _socket.available();
+          } catch (_) {
+            break;
+          }
+        }
+      } catch (e) {
+        _onError(e);
+        close();
       }
     } else if (event == RawSocketEvent.readClosed) {
       _onDone();
@@ -49,6 +85,11 @@ class TelnetTransport {
 
   void _processBytes(List<int> bytes, {bool fromDecompressor = false}) {
     _pendingBytes.addAll(bytes);
+    if (_pendingBytes.length > 65536) {
+      throw TelnetProtocolException(
+        'Buffer size ceiling exceeded (OOM safeguard)',
+      );
+    }
 
     if (_isProcessing) {
       return;
@@ -90,10 +131,22 @@ class TelnetTransport {
                 }
               }
               if (seIndex != -1) {
-                final sbBytes = _pendingBytes.sublist(0, seIndex + 1);
-                _controller.add(
-                  TelnetEvent(TelnetEventType.iac, Uint8List.fromList(sbBytes)),
-                );
+                final rawSb = _pendingBytes.sublist(0, seIndex + 1);
+                // Unescape IAC (255 255) inside the payload part of the subnegotiation
+                final List<int> sbBytesList = [];
+                sbBytesList.addAll(rawSb.sublist(0, 3)); // IAC SB <option>
+                for (int j = 3; j < rawSb.length - 2; j++) {
+                  sbBytesList.add(rawSb[j]);
+                  if (rawSb[j] == 255 &&
+                      j + 1 < rawSb.length - 2 &&
+                      rawSb[j + 1] == 255) {
+                    j++; // Skip the second IAC
+                  }
+                }
+                sbBytesList.addAll(rawSb.sublist(rawSb.length - 2)); // IAC SE
+                final sbBytes = Uint8List.fromList(sbBytesList);
+
+                _controller.add(TelnetEvent(TelnetEventType.iac, sbBytes));
                 _pendingBytes.removeRange(0, seIndex + 1);
 
                 // MCCP2 check: IAC SB 86 IAC SE
@@ -159,12 +212,21 @@ class TelnetTransport {
   }
 
   Future<void> close() async {
-    _socket.shutdown(SocketDirection.both);
-    _socket.close();
-    _onDone();
+    try {
+      _decompressorSink?.close();
+    } catch (_) {}
+    try {
+      _socket.shutdown(SocketDirection.both);
+    } catch (_) {
+      // Ignored if socket has already been closed/reset by remote peer
+    } finally {
+      _socket.close();
+      _onDone();
+    }
   }
 
   void write(List<int> bytes) {
+    _rawBytesExchanged.addAll(bytes);
     _socket.write(bytes);
   }
 
@@ -189,4 +251,11 @@ class _DecompressionSink implements Sink<List<int>> {
 
   @override
   void close() {}
+}
+
+class TelnetProtocolException implements Exception {
+  final String message;
+  TelnetProtocolException(this.message);
+  @override
+  String toString() => 'TelnetProtocolException: $message';
 }

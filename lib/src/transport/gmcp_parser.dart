@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:telnet_sentinel/models/gmcp_event.dart';
+import 'package:telnet_sentinel/src/models/gmcp_event.dart';
 
 class GmcpParser {
   /// Parses raw GMCP subnegotiation bytes into a [GmcpEvent].
@@ -18,10 +18,22 @@ class GmcpParser {
     }
 
     // Extract the payload (everything between option 201 and IAC SE)
-    final payloadBytes = bytes.sublist(3, bytes.length - 2);
+    final rawPayload = bytes.sublist(3, bytes.length - 2);
+    if (rawPayload.isEmpty) return null;
+
+    // Strip trailing null bytes (0x00) which are common in MUD servers
+    List<int> payloadBytes = rawPayload;
+    while (payloadBytes.isNotEmpty && payloadBytes.last == 0) {
+      payloadBytes = payloadBytes.sublist(0, payloadBytes.length - 1);
+    }
     if (payloadBytes.isEmpty) return null;
 
-    final rawString = utf8.decode(payloadBytes).trim();
+    String rawString;
+    try {
+      rawString = utf8.decode(payloadBytes, allowMalformed: true).trim();
+    } catch (_) {
+      return null;
+    }
     if (rawString.isEmpty) return null;
 
     // GMCP format: Package.Message [JSON]
@@ -33,7 +45,7 @@ class GmcpParser {
     final spaceIndex = rawString.indexOf(' ');
     if (spaceIndex != -1) {
       packageMessage = rawString.substring(0, spaceIndex);
-      final jsonPart = rawString.substring(spaceIndex + 1).trim();
+      final jsonPart = rawString.substring(spaceIndex + 1).replaceAll('\u0000', '').trim();
       if (jsonPart.isNotEmpty) {
         try {
           final decoded = jsonDecode(jsonPart);
