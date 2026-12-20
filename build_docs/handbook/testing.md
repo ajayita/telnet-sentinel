@@ -63,6 +63,11 @@ Verify full probe behavior against realistic loopback targets without redefining
 - `test/self_tests/probe_scenario_test.dart`
 - `test/fake_servers/probe_scenario_servers.dart`
 
+### 7. CLI Tests
+Verify argument parsing, exit codes, JSON error output and colour handling by calling `runCli()` in-process with string sinks, including full audits against a probe scenario server.
+- `test/cli/cli_test.dart`
+- `test/version_test.dart` (package version matches `pubspec.yaml`)
+
 ## Running Tests
 
 Run the full suite:

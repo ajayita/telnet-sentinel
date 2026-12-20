@@ -46,7 +46,9 @@ class GmcpProbe implements Probe {
             completer.complete(
               AuditResult(
                 name,
-                AuditStatus.fail,
+                // GMCP is an optional extension: an explicit refusal is
+                // valid protocol behaviour, not a defect. See ADR-0006.
+                AuditStatus.warning,
                 'Server refused GMCP (sent WONT GMCP).',
               ),
             );

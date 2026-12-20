@@ -62,7 +62,7 @@ void main() {
       },
     );
 
-    test('fails when server refuses GMCP', () async {
+    test('warns when server refuses GMCP', () async {
       final probe = GmcpProbe();
 
       serverSideSocket.listen((event) {
@@ -83,7 +83,7 @@ void main() {
       });
 
       final result = await probe.run(transport);
-      expect(result.status, AuditStatus.fail);
+      expect(result.status, AuditStatus.warning);
       expect(result.message, contains('Server refused GMCP'));
     });
 
