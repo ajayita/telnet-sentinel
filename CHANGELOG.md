@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Behaviour change:** a server that explicitly refuses the optional MCCP2 or GMCP extensions (`WONT`) now gets a `warning` instead of a `fail`, so it no longer fails the audit or sets exit code 1. Timeouts and broken negotiation still fail. See ADR-0006.
+- The CLI now accepts the port positionally (`telnet_sentinel <host> [port]`), as the README documents. Previously a positional port was silently ignored and port 23 was audited.
+- CLI logic moved from `bin/` into `lib/src/cli/cli.dart` (`runCli()`), so it can be tested in-process; `bin/telnet_sentinel.dart` is now a thin entry point.
+- The package version now lives only in `lib/src/version.dart`, and a test fails if it differs from `pubspec.yaml`.
+- `NegotiationStateManager` rate-limit windows now use a monotonic `Stopwatch` instead of wall-clock time.
+
+### Added
+
+- Documented exit codes: `0` passed, `1` audit failed or target unreachable, `64` invalid command line, `70` internal error.
+- With `--json`, errors are reported as JSON (`{"error": {"type", "message"}}`) instead of printing nothing.
+- `--[no-]color` flag. Colour is now off by default when output is not a terminal or when `NO_COLOR` is set.
+- A text-report summary line (for example, `7 probes: 6 passed, 1 warning, 0 failed.`).
+- A global cap of 100 negotiation replies per second across all options, AYT replies included, alongside the existing per-option limit of 20. This stops a peer from bypassing the limit by cycling through option codes.
+- ADR-0006 recording these decisions.
+
+### Fixed
+
+- An invalid port (`--port abc`, `0`, `70000`) is now rejected with an error instead of silently falling back to port 23.
+- Conflicting positional and `--port` values, and extra positional arguments, are rejected instead of ignored.
+- Error messages now go to stderr instead of stdout.
+
 ### Removed
 
 - Stopped tracking ~13,800 machine-local files that were committed by accident (`.pub-cache/`, `.local/`, `.dartServer/`, `.dart-tool/`): duplicated package caches, analyzer state and a Dart telemetry client ID. These are now ignored.

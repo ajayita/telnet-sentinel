@@ -46,7 +46,9 @@ class MccpProbe implements Probe {
             completer.complete(
               AuditResult(
                 name,
-                AuditStatus.fail,
+                // MCCP2 is an optional extension: an explicit refusal is
+                // valid protocol behaviour, not a defect. See ADR-0006.
+                AuditStatus.warning,
                 'Server refused MCCP2 (sent WONT MCCP2).',
               ),
             );
