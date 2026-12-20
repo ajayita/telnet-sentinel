@@ -67,6 +67,19 @@ void main() {
       expect(r.json['error']['message'], contains('No target host'));
     });
 
+    test('grouped short flags containing -j still emit JSON errors', () async {
+      final r = await _cli(['-vj']);
+      expect(r.exitCode, exitUsage);
+      expect(r.json['error']['type'], 'usage');
+      expect(r.err, isEmpty);
+    });
+
+    test('a parse error with grouped -j flags is reported as JSON', () async {
+      final r = await _cli(['-jv', '--bogus']);
+      expect(r.exitCode, exitUsage);
+      expect(r.json['error']['type'], 'usage');
+    });
+
     test('non-numeric port is rejected', () async {
       final r = await _cli(['example.com', '-p', 'abc']);
       expect(r.exitCode, exitUsage);

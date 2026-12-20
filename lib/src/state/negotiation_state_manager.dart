@@ -29,9 +29,14 @@ class NegotiationStateManager {
   /// Most replies sent for any single option within one second.
   static const int maxRepliesPerOptionPerSecond = 20;
 
-  /// Most replies sent in total (all options plus AYT) within one second.
+  /// Most option-negotiation replies sent in total within one second.
   /// Stops a peer from dodging the per-option limit by cycling options.
   static const int maxRepliesPerSecond = 100;
+
+  /// Pseudo-option key for AYT replies. AYT has its own budget of
+  /// [maxRepliesPerOptionPerSecond] and does not count against
+  /// [maxRepliesPerSecond], so an AYT flood cannot block real negotiation.
+  static const int _aytKey = -1;
 
   // Monotonic clock, so wall-clock changes can't reset the limits.
   final Stopwatch _clock = Stopwatch()..start();
@@ -230,23 +235,24 @@ class NegotiationStateManager {
     }
   }
 
-  /// Records a reply and returns true if it would exceed a limit.
-  /// Pass `null` for replies that are not tied to an option (AYT).
-  bool _isRateLimited(int? option) {
+  /// Records a reply for [option] (or [_aytKey]) and returns true if it
+  /// would exceed a limit.
+  bool _isRateLimited(int option) {
     final now = _clock.elapsedMilliseconds;
     bool expired(int t) => now - t >= 1000;
+    final countsGlobally = option != _aytKey;
 
-    _globalHistory.removeWhere(expired);
-    if (_globalHistory.length >= maxRepliesPerSecond) return true;
-
-    if (option != null) {
-      final history = _negotiationHistory.putIfAbsent(option, () => []);
-      history.removeWhere(expired);
-      if (history.length >= maxRepliesPerOptionPerSecond) return true;
-      history.add(now);
+    if (countsGlobally) {
+      _globalHistory.removeWhere(expired);
+      if (_globalHistory.length >= maxRepliesPerSecond) return true;
     }
 
-    _globalHistory.add(now);
+    final history = _negotiationHistory.putIfAbsent(option, () => []);
+    history.removeWhere(expired);
+    if (history.length >= maxRepliesPerOptionPerSecond) return true;
+    history.add(now);
+
+    if (countsGlobally) _globalHistory.add(now);
     return false;
   }
 
@@ -286,7 +292,7 @@ class NegotiationStateManager {
 
   void handleAyt() {
     // Respond with NOP as a default "I am here"
-    if (_isRateLimited(null)) return;
+    if (_isRateLimited(_aytKey)) return;
     onSend(Uint8List.fromList([iac, nop]));
   }
 }

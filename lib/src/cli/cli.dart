@@ -98,9 +98,9 @@ Future<int> runCli(
   required Map<String, String> environment,
 }) async {
   final parser = buildParser();
-  // Decided before parsing, so even a parse error is reported as JSON.
-  final jsonRequested =
-      arguments.contains('--json') || arguments.contains('-j');
+  // A best guess from the raw arguments, so that even a parse error can be
+  // reported as JSON. Replaced by the parser's answer once parsing succeeds.
+  var jsonRequested = arguments.any(_requestsJson);
 
   void usageText(StringSink sink) {
     sink.writeln('Usage: telnet_sentinel [flags] <host> [port]');
@@ -131,6 +131,7 @@ Future<int> runCli(
     } on FormatException catch (e) {
       throw _UsageError(e.message);
     }
+    jsonRequested = results.flag('json');
 
     if (results.flag('help')) {
       usageText(out);
@@ -183,6 +184,11 @@ Future<int> runCli(
     );
   }
 }
+
+/// Whether a raw argument asks for JSON: `--json`, or a group of short
+/// flags such as `-j` or `-vj`. Only used when parsing fails.
+bool _requestsJson(String arg) =>
+    arg == '--json' || RegExp(r'^-[a-zA-Z]*j[a-zA-Z]*$').hasMatch(arg);
 
 /// Works out host and port from `<host> [port]` and `--port`.
 (String, int) _resolveTarget(ArgResults results) {

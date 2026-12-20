@@ -79,7 +79,27 @@ void main() {
         manager.handleCommand([255, 246]); // AYT -> NOP
       }
 
-      expect(sentPackets.length, NegotiationStateManager.maxRepliesPerSecond);
+      expect(
+        sentPackets.length,
+        NegotiationStateManager.maxRepliesPerOptionPerSecond,
+      );
+    });
+
+    test('An AYT flood does not starve option negotiation replies', () {
+      final sentPackets = <Uint8List>[];
+      final manager = NegotiationStateManager(
+        onSend: (bytes) => sentPackets.add(bytes),
+      );
+
+      for (int i = 0; i < 1000; i++) {
+        manager.handleCommand([255, 246]); // AYT -> NOP
+      }
+      sentPackets.clear();
+
+      manager.handleCommand([255, 251, 24]); // WILL TTYPE -> DO TTYPE
+      expect(sentPackets.map((p) => p.toList()), [
+        [255, 253, 24],
+      ]);
     });
 
     test('Welcome-banner immunity in AytProbe', () async {

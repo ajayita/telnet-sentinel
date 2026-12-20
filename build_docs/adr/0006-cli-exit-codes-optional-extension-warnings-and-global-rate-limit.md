@@ -15,6 +15,8 @@ Running the CLI end to end exposed behaviour that made it unreliable for scripts
 5. **The version was duplicated** between `pubspec.yaml` and a constant in `bin/`.
 6. **The negotiation rate limit was per option only** (20 replies/second per option). A peer could cycle through all 256 option codes and draw roughly 5,000 replies a second, and AYT replies bypassed the limiter entirely.
 
+   Separately, and **not** addressed here: when a reply is rate-limited, the RFC 1143 option state still advances, so the local state can disagree with what the peer was told. This predates this ADR and is left for follow-up work.
+
 ## Decision
 
 1. **Explicit refusal of an optional extension is a `warning`.** `WONT MCCP2` and `WONT GMCP` now yield `AuditStatus.warning`. Warnings do not count as failures (`AuditReport.hasFailures` is unchanged). Timeouts, `WILL` without the expected subnegotiation, malformed payloads and dropped connections stay `fail`, because those are protocol defects.
@@ -32,7 +34,7 @@ Running the CLI end to end exposed behaviour that made it unreliable for scripts
 4. **Colour follows the environment:** on for a terminal, off when piped or when `NO_COLOR` is set, and overridable with `--color` / `--no-color`.
 5. **Single version source:** `lib/src/version.dart`, guarded by `test/version_test.dart`, which fails if it differs from `pubspec.yaml`.
 6. **CLI logic lives in `lib/src/cli/cli.dart`** as `runCli()`, which takes its output sinks, terminal status and environment as parameters so it can be tested in-process. `bin/telnet_sentinel.dart` only wires in the real `stdout`, `stderr` and `Platform.environment`. This follows `bin/AGENTS.md`.
-7. **Global reply cap:** `NegotiationStateManager` keeps the per-option limit (`maxRepliesPerOptionPerSecond = 20`) and adds a cap on all replies, AYT included (`maxRepliesPerSecond = 100`). Windows are timed with a monotonic `Stopwatch` instead of `DateTime.now()`. Rate-limited replies are still dropped silently, as in ADR-0005.
+7. **Global reply cap:** `NegotiationStateManager` keeps the per-option limit (`maxRepliesPerOptionPerSecond = 20`) and adds a cap on all option replies (`maxRepliesPerSecond = 100`). AYT replies, previously unlimited, get their own budget of 20 per second and are kept out of the global cap, so a peer flooding AYT cannot starve real option negotiation. Windows are timed with a monotonic `Stopwatch` instead of `DateTime.now()`. Rate-limited replies are still dropped silently, as in ADR-0005.
 
 ## Alternatives Considered
 

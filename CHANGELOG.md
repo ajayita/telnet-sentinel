@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The CLI now accepts the port positionally (`telnet_sentinel <host> [port]`), as the README documents. Previously a positional port was silently ignored and port 23 was audited.
 - CLI logic moved from `bin/` into `lib/src/cli/cli.dart` (`runCli()`), so it can be tested in-process; `bin/telnet_sentinel.dart` is now a thin entry point.
 - The package version now lives only in `lib/src/version.dart`, and a test fails if it differs from `pubspec.yaml`.
+- JSON mode is detected from the parsed arguments, so grouped short flags such as `-vj` also produce JSON errors.
 - `NegotiationStateManager` rate-limit windows now use a monotonic `Stopwatch` instead of wall-clock time.
 
 ### Added
@@ -21,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With `--json`, errors are reported as JSON (`{"error": {"type", "message"}}`) instead of printing nothing.
 - `--[no-]color` flag. Colour is now off by default when output is not a terminal or when `NO_COLOR` is set.
 - A text-report summary line (for example, `7 probes: 6 passed, 1 warning, 0 failed.`).
-- A global cap of 100 negotiation replies per second across all options, AYT replies included, alongside the existing per-option limit of 20. This stops a peer from bypassing the limit by cycling through option codes.
+- A global cap of 100 option-negotiation replies per second, alongside the existing per-option limit of 20. This stops a peer from bypassing the limit by cycling through option codes. AYT replies, which were previously unlimited, now have their own limit of 20 per second and do not count against the global cap, so an AYT flood cannot block real negotiation.
 - ADR-0006 recording these decisions.
 
 ### Fixed
