@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Rewrote the README. Its links pointed at `docs/` paths that do not exist, its library example imported paths that no longer exist, and its install instructions were not usable. Every command and code sample in it has now been run.
 - **Behaviour change:** a server that explicitly refuses the optional MCCP2 or GMCP extensions (`WONT`) now gets a `warning` instead of a `fail`, so it no longer fails the audit or sets exit code 1. Timeouts and broken negotiation still fail. See ADR-0006.
 - The CLI now accepts the port positionally (`telnet_sentinel <host> [port]`), as the README documents. Previously a positional port was silently ignored and port 23 was audited.
 - CLI logic moved from `bin/` into `lib/src/cli/cli.dart` (`runCli()`), so it can be tested in-process; `bin/telnet_sentinel.dart` is now a thin entry point.
@@ -18,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `executables:` entry in `pubspec.yaml`, so `dart pub global activate` installs a `telnet_sentinel` command.
+- A runnable library example in `example/telnet_sentinel_example.dart`.
 - Documented exit codes: `0` passed, `1` audit failed or target unreachable, `64` invalid command line, `70` internal error.
 - With `--json`, errors are reported as JSON (`{"error": {"type", "message"}}`) instead of printing nothing.
 - `--[no-]color` flag. Colour is now off by default when output is not a terminal or when `NO_COLOR` is set.
@@ -27,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The CLI no longer crashes with a stack trace when its output is piped into a command that exits early, such as `head`. It now exits quietly with code 141.
 - An invalid port (`--port abc`, `0`, `70000`) is now rejected with an error instead of silently falling back to port 23.
 - Conflicting positional and `--port` values, and extra positional arguments, are rejected instead of ignored.
 - Error messages now go to stderr instead of stdout.

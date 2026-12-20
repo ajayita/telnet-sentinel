@@ -2,6 +2,9 @@ name: telnet_sentinel
 description: A diagnostic and auditing framework for bridging ancient Telnet communication standards with modern software reliability.
 version: 0.0.1
 
+executables:
+  telnet_sentinel:
+
 environment:
   sdk: ^3.11.5
 
