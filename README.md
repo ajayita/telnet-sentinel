@@ -10,9 +10,20 @@ It is **not** an interactive Telnet client, does no terminal emulation, and does
 
 ## Install
 
-Requires the [Dart SDK](https://dart.dev/get-dart) 3.11.5 or later.
+### Download a binary
 
-Install the `telnet_sentinel` command from GitHub:
+No Dart SDK needed. From the [latest release](https://github.com/ajayita/telnet-sentinel/releases/latest), download the archive for your platform: `linux-x64`, `linux-arm64`, `macos-arm64` (Apple silicon) or `windows-x64`. Check it against `SHA256SUMS`, extract it, and put `telnet_sentinel` (`telnet_sentinel.exe` on Windows) on your `PATH`:
+
+```bash
+tar -xzf telnet_sentinel-0.1.0-linux-x64.tar.gz
+./telnet_sentinel --version
+```
+
+The macOS binary is not signed. If macOS blocks it, run `xattr -d com.apple.quarantine telnet_sentinel` once.
+
+### Install with Dart
+
+Requires the [Dart SDK](https://dart.dev/get-dart) 3.11.5 or later. This also works on Intel Macs, which have no prebuilt binary.
 
 ```bash
 dart pub global activate --source git https://github.com/ajayita/telnet-sentinel
