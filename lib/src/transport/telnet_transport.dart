@@ -5,6 +5,11 @@ import 'dart:typed_data';
 import 'package:telnet_sentinel/src/models/telnet_event.dart';
 
 class TelnetTransport {
+  /// Most unparsed input held while waiting for a command or subnegotiation
+  /// to complete. Beyond this the transport reports a
+  /// [TelnetProtocolException].
+  static const int maxPendingBytes = 65536;
+
   final RawSocket _socket;
   final StreamController<TelnetEvent> _controller =
       StreamController<TelnetEvent>.broadcast();
@@ -117,11 +122,6 @@ class TelnetTransport {
 
   void _processBytes(List<int> bytes, {bool fromDecompressor = false}) {
     _pendingBytes.addAll(bytes);
-    if (_pendingBytes.length > 65536) {
-      throw TelnetProtocolException(
-        'Buffer size ceiling exceeded (OOM safeguard)',
-      );
-    }
 
     if (_isProcessing) {
       return;
@@ -240,6 +240,15 @@ class TelnetTransport {
       }
     } finally {
       _isProcessing = false;
+    }
+
+    // Only bytes that could not be parsed yet (an incomplete command or an
+    // unterminated subnegotiation) stay buffered. Cap those, not the size of
+    // a read: a large burst of plain data is legitimate.
+    if (_pendingBytes.length > maxPendingBytes) {
+      throw TelnetProtocolException(
+        'Buffer size ceiling exceeded (OOM safeguard)',
+      );
     }
   }
 

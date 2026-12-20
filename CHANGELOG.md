@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conflicting positional and `--port` values, and extra positional arguments, are rejected instead of ignored.
 - Error messages now go to stderr instead of stdout.
 - `TelnetTransport.write` no longer drops bytes when the socket accepts only part of a write. Unsent bytes are now queued and sent in order once the socket can take more. Large or rapid writes could previously lose data, especially on Windows.
+- The 64 KB input ceiling now applies only to input that is still unparsed, such as a subnegotiation that never ends, as ADR-0007 describes. Previously it measured each socket read, so a server sending more than 64 KB of ordinary text in one burst caused a false "Buffer size ceiling exceeded" error on Linux. The test for the ceiling also only worked where reads were that large, so it failed on Windows.
 
 ### Removed
 

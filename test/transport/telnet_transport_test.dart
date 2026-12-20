@@ -254,26 +254,62 @@ void main() {
       expect(mismatch, isFalse);
     });
 
-    test('enforces memory buffer ceiling limit (>64KB)', () async {
-      final completer = Completer<void>();
-      Object? streamError;
+    test(
+      'enforces the 64 KB ceiling on an unterminated subnegotiation',
+      () async {
+        final completer = Completer<void>();
+        Object? streamError;
 
-      transport.events.listen(
-        (_) {},
-        onError: (err) {
-          streamError = err;
-          completer.complete();
-        },
-      );
+        transport.events.listen(
+          (_) {},
+          onError: (err) {
+            streamError = err;
+            if (!completer.isCompleted) completer.complete();
+          },
+        );
 
-      // Write >64KB of junk data to trigger TelnetProtocolException
-      final hugeData = List<int>.filled(66000, 65);
-      await _writeAll(clientSocket, hugeData);
+        // IAC SB <option> followed by >64 KB that never reaches IAC SE. The
+        // bytes stay unparsed however the socket splits them into reads.
+        final hugeData = [255, 250, 201, ...List<int>.filled(66000, 65)];
+        await _writeAll(clientSocket, hugeData);
 
-      await completer.future.timeout(Duration(seconds: 5));
+        await completer.future.timeout(const Duration(seconds: 5));
 
-      expect(streamError, isA<TelnetProtocolException>());
-      expect(streamError.toString(), contains('Buffer size ceiling exceeded'));
-    });
+        expect(streamError, isA<TelnetProtocolException>());
+        expect(
+          streamError.toString(),
+          contains('Buffer size ceiling exceeded'),
+        );
+      },
+    );
+
+    test(
+      'passes more than 64 KB of plain data without tripping the ceiling',
+      () async {
+        const total = 200000;
+        var received = 0;
+        Object? streamError;
+        final done = Completer<void>();
+
+        transport.events.listen(
+          (event) {
+            if (event.type == TelnetEventType.data) {
+              received += event.bytes.length;
+            }
+            if (received >= total && !done.isCompleted) done.complete();
+          },
+          onError: (err) {
+            streamError = err;
+            if (!done.isCompleted) done.complete();
+          },
+        );
+
+        await _writeAll(clientSocket, List<int>.filled(total, 65));
+        await done.future.timeout(const Duration(seconds: 10));
+
+        expect(streamError, isNull);
+        expect(received, total);
+      },
+    );
   });
 }
