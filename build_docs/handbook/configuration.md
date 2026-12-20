@@ -34,6 +34,7 @@ The port defaults to `23`. It can be given positionally or with `--port`; giving
 | `1` | Audit ran and at least one probe failed, or the target was unreachable. |
 | `64` | Invalid command line: missing host, bad or conflicting port, unknown flag. |
 | `70` | Unexpected internal error. |
+| `141` | stdout was closed early, for example by `\| head`. The tool stops quietly. |
 
 Errors are written to stderr. With `--json`, errors are written to stdout as `{"error": {"type": "usage" | "internal", "message": "..."}}`. See [ADR-0006](../adr/0006-cli-exit-codes-optional-extension-warnings-and-global-rate-limit.md).
 

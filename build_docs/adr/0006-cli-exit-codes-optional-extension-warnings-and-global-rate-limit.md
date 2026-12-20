@@ -29,6 +29,7 @@ Running the CLI end to end exposed behaviour that made it unreliable for scripts
    | `1` | Audit ran and at least one probe failed, or the target was unreachable. |
    | `64` | Invalid command line (BSD `EX_USAGE`). |
    | `70` | Unexpected internal error (BSD `EX_SOFTWARE`). |
+   | `141` | stdout's reader went away (128 + SIGPIPE), e.g. `\| head`. Added after this ADR was accepted, to replace a crash with a stack trace. |
 
    Errors go to stderr. With `--json`, every outcome, including errors, is a single JSON object on stdout; errors use `{"error": {"type": "usage" | "internal", "message": "..."}}`.
 4. **Colour follows the environment:** on for a terminal, off when piped or when `NO_COLOR` is set, and overridable with `--color` / `--no-color`.
