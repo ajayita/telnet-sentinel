@@ -1,0 +1,116 @@
+name: Release
+
+# A pushed tag vX.Y.Z builds native binaries and publishes a GitHub Release.
+# Pull requests that touch the release setup run the same builds without
+# publishing, so the build is tested before a tag ever needs it.
+on:
+  push:
+    tags: ['v*.*.*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tool/release/**
+      - bin/**
+      - pubspec.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify version
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: tool/release/check_version.sh "$GITHUB_REF_NAME"
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: verify
+    # Runs when verify passed (tags) or was skipped (pull requests).
+    if: ${{ !cancelled() && needs.verify.result != 'failure' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: linux-x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64 }
+          - { os: macos-latest, target: macos-arm64 }
+          - { os: windows-latest, target: windows-x64 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart pub get
+
+      - name: Compile
+        run: |
+          exe=telnet_sentinel
+          [[ "$RUNNER_OS" == Windows ]] && exe=telnet_sentinel.exe
+          mkdir -p stage
+          dart compile exe bin/telnet_sentinel.dart -o "stage/$exe"
+          cp LICENSE README.md stage/
+          echo "EXE=stage/$exe" >> "$GITHUB_ENV"
+
+      - name: Smoke test
+        run: |
+          "$EXE" --version
+          # No host given: must exit 64 (usage error) with a JSON error.
+          set +e
+          out=$("$EXE" --json); code=$?
+          set -e
+          echo "$out"
+          [[ $code -eq 64 && "$out" == *'"type":"usage"'* ]]
+
+      - name: Package
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="dev-${GITHUB_SHA::7}"
+          fi
+          name="telnet_sentinel-${version}-${{ matrix.target }}"
+          mkdir -p dist
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            (cd stage && 7z a -tzip "../dist/$name.zip" . > /dev/null)
+          else
+            tar -czf "dist/$name.tar.gz" -C stage .
+          fi
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tool/release/release_notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --verify-tag

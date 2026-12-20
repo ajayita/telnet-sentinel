@@ -30,3 +30,4 @@ This handbook is structured for **progressive context loading**.
 - [Testing](testing.md): Testing strategy and commands.
 - [Security](security.md): Security rules and data-safety policies.
 - [Troubleshooting](troubleshooting.md): Known issues and debugging guidance.
+- [Releasing](releasing.md): CI checks, publishing a release, and the API docs site.
