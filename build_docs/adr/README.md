@@ -7,9 +7,10 @@ Architecture Decision Records (ADRs) are used to record significant design decis
 - [ADR-0001: Adopt Repository Documentation Architecture](0001-adopt-repository-documentation-architecture.md) - Accepted
 - [ADR-0002: Use RawSocket for Byte-Level Protocol Control](0002-use-rawsocket-for-byte-level-protocol-control.md) - Accepted
 - [ADR-0003: Complement Fixtures with Probe Scenario Tests](0003-complement-fixtures-with-probe-scenario-tests.md) - Accepted
-- [ADR-0004: Remediate Adversarial Audit Findings and Introduce TelnetAuditor Facade](0004-remediate-audit-findings-and-introduce-telnet-auditor.md) - Accepted
-- [ADR-0005: Remediate Pre-Publication Adversarial Audit Findings](0005-remediate-adversarial-audit-findings.md) - Accepted
+- [ADR-0004: Remediate Adversarial Audit Findings and Introduce TelnetAuditor Facade](0004-remediate-audit-findings-and-introduce-telnet-auditor.md) - Superseded by ADR-0007
+- [ADR-0005: Remediate Pre-Publication Adversarial Audit Findings](0005-remediate-adversarial-audit-findings.md) - Superseded by ADR-0007
 - [ADR-0006: CLI Exit Codes, Optional-Extension Warnings, and a Global Reply Rate Limit](0006-cli-exit-codes-optional-extension-warnings-and-global-rate-limit.md) - Accepted
+- [ADR-0007: Core Library Architecture](0007-core-library-architecture.md) - Accepted
 
 ---
 

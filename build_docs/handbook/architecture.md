@@ -25,7 +25,7 @@ The application is structured as a **Library-First** implementation, ensuring th
 3.  **Probe Interface (Plugin Architecture)**: A sandbox-based framework for RFC-specific modules. Each probe can inject sequences and monitor responses in isolation.
 4.  **MUD Extension Modules**: Specialized probes for advanced features like **MCCP2** (Zlib compression) and **GMCP** (JSON out-of-band data).
 5.  **Reporting Engine**: Aggregates `AuditResult` objects into an `AuditReport`, which can be rendered as a human-readable scorecard or serialized to JSON.
-6.  **High-Level Auditor Facade (`TelnetAuditor`)**: Encapsulates socket lifecycle, connection timeouts, and sequential execution of the probe suites internally, exposing a clean client API. (See [ADR-0004](../adr/0004-remediate-audit-findings-and-introduce-telnet-auditor.md))
+6.  **High-Level Auditor Facade (`TelnetAuditor`)**: Encapsulates socket lifecycle, connection timeouts, and sequential execution of the probe suites internally, exposing a clean client API. (See [ADR-0007](../adr/0007-core-library-architecture.md))
 
 ## The "Active Prober" Model
 
