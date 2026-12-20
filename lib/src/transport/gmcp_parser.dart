@@ -45,7 +45,10 @@ class GmcpParser {
     final spaceIndex = rawString.indexOf(' ');
     if (spaceIndex != -1) {
       packageMessage = rawString.substring(0, spaceIndex);
-      final jsonPart = rawString.substring(spaceIndex + 1).replaceAll('\u0000', '').trim();
+      final jsonPart = rawString
+          .substring(spaceIndex + 1)
+          .replaceAll('\u0000', '')
+          .trim();
       if (jsonPart.isNotEmpty) {
         try {
           final decoded = jsonDecode(jsonPart);

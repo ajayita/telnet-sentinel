@@ -65,16 +65,13 @@ class TelnetAuditor {
       if (onLog != null) {
         onLog('Pre-flight connection check failed: $e');
       }
-      return AuditReport(
-        '$host:$port',
-        [
-          AuditResult(
-            'Pre-Flight Connection Check',
-            AuditStatus.fail,
-            'Host unreachable or connection refused: $e',
-          )
-        ],
-      );
+      return AuditReport('$host:$port', [
+        AuditResult(
+          'Pre-Flight Connection Check',
+          AuditStatus.fail,
+          'Host unreachable or connection refused: $e',
+        ),
+      ]);
     }
 
     for (final probe in probes) {

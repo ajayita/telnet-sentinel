@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the describeIac method from the TelnetAuditor class, for the Dart programming language.">
+  <title>describeIac method - TelnetAuditor class - telnet_sentinel library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">telnet_sentinel</a></li>
+    <li><a href="../../telnet_sentinel/">telnet_sentinel.dart</a></li>
+    <li><a href="../../telnet_sentinel/TelnetAuditor-class.html">TelnetAuditor</a></li>
+    <li class="self-crumb">describeIac static method</li>
+  </ol>
+  <div class="self-name">describeIac</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="telnet_sentinel&#47;TelnetAuditor-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">describeIac</span> static method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.dart.dev/stable/3.14.4/dart-core/String-class.html">String</a></span>
+<span class="name ">describeIac</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="describeIac-param-bytes"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.14.4/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.dart.dev/stable/3.14.4/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">bytes</span></span></li>
+</ol>)
+
+      
+
+    </section>
+    
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">static String describeIac(List&lt;int&gt; bytes) {
+  if (bytes.isEmpty) return &#39;EMPTY&#39;;
+  if (bytes[0] != 255) return &#39;INVALID (not starting with IAC)&#39;;
+
+  if (bytes.length == 1) return &#39;IAC&#39;;
+
+  final command = bytes[1];
+  String cmdStr;
+  switch (command) {
+    case 255:
+      cmdStr = &#39;IAC&#39;;
+      break;
+    case 254:
+      cmdStr = &#39;DONT&#39;;
+      break;
+    case 253:
+      cmdStr = &#39;DO&#39;;
+      break;
+    case 252:
+      cmdStr = &#39;WONT&#39;;
+      break;
+    case 251:
+      cmdStr = &#39;WILL&#39;;
+      break;
+    case 250:
+      cmdStr = &#39;SB&#39;;
+      break;
+    case 249:
+      cmdStr = &#39;GA&#39;;
+      break;
+    case 248:
+      cmdStr = &#39;EL&#39;;
+      break;
+    case 247:
+      cmdStr = &#39;EC&#39;;
+      break;
+    case 246:
+      cmdStr = &#39;AYT&#39;;
+      break;
+    case 245:
+      cmdStr = &#39;AO&#39;;
+      break;
+    case 244:
+      cmdStr = &#39;IP&#39;;
+      break;
+    case 243:
+      cmdStr = &#39;BREAK&#39;;
+      break;
+    case 242:
+      cmdStr = &#39;DM&#39;;
+      break;
+    case 241:
+      cmdStr = &#39;NOP&#39;;
+      break;
+    case 240:
+      cmdStr = &#39;SE&#39;;
+      break;
+    default:
+      cmdStr = &#39;UNKNOWN($command)&#39;;
+  }
+
+  if (bytes.length == 2) return &#39;IAC $cmdStr&#39;;
+
+  if (command &gt;= 251 &amp;&amp; command &lt;= 254) {
+    final option = bytes[2];
+    String optStr;
+    switch (option) {
+      case 1:
+        optStr = &#39;ECHO&#39;;
+        break;
+      case 3:
+        optStr = &#39;SUPPRESS-GO-AHEAD&#39;;
+        break;
+      case 24:
+        optStr = &#39;TERMINAL-TYPE&#39;;
+        break;
+      case 31:
+        optStr = &#39;WINDOW-SIZE (NAWS)&#39;;
+        break;
+      case 32:
+        optStr = &#39;TERMINAL-SPEED&#39;;
+        break;
+      case 33:
+        optStr = &#39;REMOTE-FLOW-CONTROL&#39;;
+        break;
+      case 34:
+        optStr = &#39;LINE-MODE&#39;;
+        break;
+      case 36:
+        optStr = &#39;ENV-VAR&#39;;
+        break;
+      case 39:
+        optStr = &#39;NEW-ENV-VAR&#39;;
+        break;
+      case 86:
+        optStr = &#39;MCCP2&#39;;
+        break;
+      case 201:
+        optStr = &#39;GMCP&#39;;
+        break;
+      default:
+        optStr = &#39;OPTION($option)&#39;;
+    }
+    return &#39;IAC $cmdStr $optStr&#39;;
+  }
+
+  if (command == 250) {
+    if (bytes.length &lt; 5) return &#39;IAC SB ... (incomplete)&#39;;
+    final option = bytes[2];
+    String optStr;
+    switch (option) {
+      case 86:
+        optStr = &#39;MCCP2&#39;;
+        break;
+      case 201:
+        optStr = &#39;GMCP&#39;;
+        break;
+      default:
+        optStr = &#39;OPTION($option)&#39;;
+    }
+    final content = bytes.sublist(3, bytes.length - 2);
+    return &#39;IAC SB $optStr ${content.length} bytes IAC SE&#39;;
+  }
+
+  return &#39;IAC $cmdStr ${bytes.sublist(2)}&#39;;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">telnet_sentinel</a></li>
+    <li><a href="../../telnet_sentinel/">telnet_sentinel</a></li>
+    <li><a href="../../telnet_sentinel/TelnetAuditor-class.html">TelnetAuditor</a></li>
+    <li class="self-crumb">describeIac static method</li>
+</ol>
+
+    <h5>TelnetAuditor class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    telnet_sentinel
+      0.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+
