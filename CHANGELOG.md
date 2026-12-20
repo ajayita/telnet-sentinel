@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Continuous integration (`.github/workflows/ci.yml`): format check, `dart analyze --fatal-infos`, a docs build, and tests on Linux, macOS and Windows for every pull request and push to `main`.
+- Release automation (`.github/workflows/release.yml`): pushing a `vX.Y.Z` tag verifies the version across `pubspec.yaml`, `version.dart` and the CHANGELOG, then publishes a GitHub Release with smoke-tested binaries for linux-x64, linux-arm64, macos-arm64 and windows-x64, plus `SHA256SUMS`. See ADR-0008 and the handbook's Releasing page.
+- API docs are built and deployed to GitHub Pages by `.github/workflows/docs.yml`.
 - `executables:` entry in `pubspec.yaml`, so `dart pub global activate` installs a `telnet_sentinel` command.
 - A runnable library example in `example/telnet_sentinel_example.dart`.
 - Documented exit codes: `0` passed, `1` audit failed or target unreachable, `64` invalid command line, `70` internal error.
@@ -39,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The committed `docs/api/` generated reference (161 files). It is now built by CI and ignored by git.
 - Deleted `TODO.md` (a checklist with every phase complete) and the unused `build_docs/working-notes/` folder.
 - Removed AI-generated audit and planning files (`audit_report.md`, `telnet-sentinel-audit-prompt.md`, `build_docs/superpowers/`, `docs/superpowers/`) from all of git history, not just the current tree.
 - Stopped tracking ~13,800 machine-local files that were committed by accident (`.pub-cache/`, `.local/`, `.dartServer/`, `.dart-tool/`): duplicated package caches, analyzer state and a Dart telemetry client ID. These are now ignored.

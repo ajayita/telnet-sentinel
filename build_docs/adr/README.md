@@ -11,6 +11,7 @@ Architecture Decision Records (ADRs) are used to record significant design decis
 - [ADR-0005: Remediate Pre-Publication Adversarial Audit Findings](0005-remediate-adversarial-audit-findings.md) - Superseded by ADR-0007
 - [ADR-0006: CLI Exit Codes, Optional-Extension Warnings, and a Global Reply Rate Limit](0006-cli-exit-codes-optional-extension-warnings-and-global-rate-limit.md) - Accepted
 - [ADR-0007: Core Library Architecture](0007-core-library-architecture.md) - Accepted
+- [ADR-0008: Continuous Integration and Release Distribution](0008-ci-and-release-distribution.md) - Accepted
 
 ---
 

@@ -139,7 +139,7 @@ dart test
 dart compile exe bin/telnet_sentinel.dart -o telnet_sentinel
 ```
 
-- [Developer handbook](build_docs/handbook/index.md): how the system works.
+- [Developer handbook](build_docs/handbook/index.md): how the system works, including [CI and releasing](build_docs/handbook/releasing.md).
 - [Architecture decision records](build_docs/adr/README.md): why it works that way.
 - [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md).
 - [AGENTS.md](AGENTS.md): instructions for AI coding assistants.

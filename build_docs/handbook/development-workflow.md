@@ -11,6 +11,10 @@ This page explains the expected workflow for contributing to `telnet-sentinel`.
 5.  **Verify**: Run `dart analyze` and `dart format`.
 6.  **Record**: Update `CHANGELOG.md` with a summary of the change.
 
+## Continuous Integration
+
+Every pull request runs formatting, analysis, a docs build and the test suite on Linux, macOS and Windows. Run the same checks locally before pushing; see [Releasing](releasing.md).
+
 ## Documentation Update Rules
 
 - **Handbook**: Update if you change *how* the system works or *how* developers should work with it.

@@ -25,3 +25,6 @@ Thumbs.db
 
 # Git worktrees
 .worktrees/
+
+# Generated API docs (built and published by .github/workflows/docs.yml)
+docs/api/
