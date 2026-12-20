@@ -18,27 +18,44 @@ void main() {
       expect(report.results.length, 1);
       expect(report.results.first.probeName, 'Pre-Flight Connection Check');
       expect(report.results.first.status, AuditStatus.fail);
-      expect(report.results.first.message, contains('Host unreachable or connection refused'));
-    });
-
-    test('NegotiationStateManager rate-limits and halts replies on loops', () async {
-      final sentPackets = <Uint8List>[];
-      final manager = NegotiationStateManager(
-        onSend: (bytes) => sentPackets.add(bytes),
+      expect(
+        report.results.first.message,
+        contains('Host unreachable or connection refused'),
       );
-
-      // Alternating handle WILL and WONT rapidly 30 times
-      for (int i = 0; i < 15; i++) {
-        manager.handleCommand([255, 251, 1]); // WILL ECHO (normally triggers DO)
-        manager.handleCommand([255, 252, 1]); // WONT ECHO (normally triggers DONT)
-      }
-
-      // We expect the manager to rate limit and stop replying after 20 packets (the safety threshold)
-      expect(sentPackets.length, 20);
     });
+
+    test(
+      'NegotiationStateManager rate-limits and halts replies on loops',
+      () async {
+        final sentPackets = <Uint8List>[];
+        final manager = NegotiationStateManager(
+          onSend: (bytes) => sentPackets.add(bytes),
+        );
+
+        // Alternating handle WILL and WONT rapidly 30 times
+        for (int i = 0; i < 15; i++) {
+          manager.handleCommand([
+            255,
+            251,
+            1,
+          ]); // WILL ECHO (normally triggers DO)
+          manager.handleCommand([
+            255,
+            252,
+            1,
+          ]); // WONT ECHO (normally triggers DONT)
+        }
+
+        // We expect the manager to rate limit and stop replying after 20 packets (the safety threshold)
+        expect(sentPackets.length, 20);
+      },
+    );
 
     test('Welcome-banner immunity in AytProbe', () async {
-      final server = await RawServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final server = await RawServerSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
       final transportFuture = RawSocket.connect(
         InternetAddress.loopbackIPv4,
         server.port,
@@ -50,7 +67,9 @@ void main() {
       final probe = AytProbe();
 
       // Immediately write a welcome banner *before* AytProbe sends anything
-      serverSideSocket.write(Uint8List.fromList('Welcome banner\r\n'.codeUnits));
+      serverSideSocket.write(
+        Uint8List.fromList('Welcome banner\r\n'.codeUnits),
+      );
 
       // After 300ms, write response to AYT
       Timer(const Duration(milliseconds: 300), () {
@@ -68,7 +87,10 @@ void main() {
     });
 
     test('Welcome-banner immunity in MalformedIacProbe', () async {
-      final server = await RawServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final server = await RawServerSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
       final transportFuture = RawSocket.connect(
         InternetAddress.loopbackIPv4,
         server.port,
@@ -80,14 +102,19 @@ void main() {
       final probe = MalformedIacProbe();
 
       // Immediately write welcome banner
-      serverSideSocket.write(Uint8List.fromList('Welcome banner\r\n'.codeUnits));
+      serverSideSocket.write(
+        Uint8List.fromList('Welcome banner\r\n'.codeUnits),
+      );
 
       // Wait for malformed sequences to arrive, then write response
       serverSideSocket.listen((event) {
         if (event == RawSocketEvent.read) {
           final bytes = serverSideSocket.read();
-          if (bytes != null && bytes.contains(246)) { // contains AYT
-            serverSideSocket.write(Uint8List.fromList('Responsive\r\n'.codeUnits));
+          if (bytes != null && bytes.contains(246)) {
+            // contains AYT
+            serverSideSocket.write(
+              Uint8List.fromList('Responsive\r\n'.codeUnits),
+            );
           }
         }
       });
@@ -95,7 +122,10 @@ void main() {
       final result = await probe.run(transport);
 
       expect(result.status, AuditStatus.pass);
-      expect(result.message, contains('Server remained responsive after malformed IAC sequences'));
+      expect(
+        result.message,
+        contains('Server remained responsive after malformed IAC sequences'),
+      );
 
       await transport.close();
       serverSideSocket.close();
@@ -103,7 +133,10 @@ void main() {
     });
 
     test('AuditResult tracks latency and rawBytesExchanged correctly', () async {
-      final server = await RawServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final server = await RawServerSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
       final auditor = TelnetAuditor(
         host: '127.0.0.1',
         port: server.port,
@@ -115,7 +148,8 @@ void main() {
         client.listen((event) {
           if (event == RawSocketEvent.read) {
             final bytes = client.read();
-            if (bytes != null && bytes.contains(24)) { // TTYPE DO
+            if (bytes != null && bytes.contains(24)) {
+              // TTYPE DO
               client.write([255, 251, 24]); // WILL TTYPE
             }
           }
@@ -124,7 +158,7 @@ void main() {
 
       final report = await auditor.runSuite();
       expect(report.results.isNotEmpty, true);
-      
+
       final handshakeResult = report.results.first;
       expect(handshakeResult.status, AuditStatus.pass);
       expect(handshakeResult.latency, isNot(Duration.zero));

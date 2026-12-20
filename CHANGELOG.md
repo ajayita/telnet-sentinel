@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Stopped tracking ~13,800 machine-local files that were committed by accident (`.pub-cache/`, `.local/`, `.dartServer/`, `.dart-tool/`): duplicated package caches, analyzer state and a Dart telemetry client ID. These are now ignored.
+
+### Fixed
+
+- Regenerated the stale `docs/api/` reference so it matches the current `lib/src/` layout and single `telnet_sentinel` library.
+- Applied `dart format` to the files that did not conform.
+- `.gitignore` no longer ignores `pubspec.lock`, which is already committed and should be for an executable package.
+
 ### Added
 
 - Added pre-flight reachability checks at the start of `TelnetAuditor` to fail fast and prevent infinite connect retry hangs.
