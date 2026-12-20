@@ -21,6 +21,7 @@ This page describes the repository layout and the responsibilities of major fold
 ├── lib/                  # Core framework library.
 │   ├── telnet_sentinel.dart # Public library entry point.
 │   └── src/              # Internal implementation files.
+│       ├── cli/          # Command-line interface logic (runCli).
 │       ├── models/       # Data models for events, results, and reports.
 │       ├── probes/       # Active auditing probes and interfaces.
 │       ├── state/        # Negotiation state machine logic.
@@ -37,9 +38,11 @@ The core framework, designed with a library-first approach.
 - `lib/src/state/`: Implements the Telnet negotiation state machine (RFC 1143).
 - `lib/src/probes/`: Contains the `Probe` interface and implementations for various audits (Handshake, MCCP, GMCP, etc.).
 - `lib/src/models/`: Defines the data structures used throughout the application.
+- `lib/src/cli/`: Argument parsing, output formatting and exit codes for the CLI, exposed as `runCli()`. Not part of the public library API.
+- `lib/src/version.dart`: The single source of the package version, kept in step with `pubspec.yaml` by `test/version_test.dart`.
 
 ### `bin/`
-Contains the CLI wrapper for the library. It is responsible for orchestrating audits in CI/CD environments and returning appropriate exit codes.
+Contains the CLI entry point. It only connects `runCli()` to the real stdout, stderr and environment, then exits with the code `runCli()` returns.
 
 ### `build_docs/`
 The central source hub for all project documentation. Follows the structure defined in [ADR-0001](../adr/0001-adopt-repository-documentation-architecture.md).

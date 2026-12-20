@@ -64,7 +64,7 @@ void main() {
       },
     );
 
-    test('fails when server refuses MCCP2', () async {
+    test('warns when server refuses MCCP2', () async {
       final probe = MccpProbe();
 
       serverSideSocket.listen((event) {
@@ -85,7 +85,7 @@ void main() {
       });
 
       final result = await probe.run(transport);
-      expect(result.status, AuditStatus.fail);
+      expect(result.status, AuditStatus.warning);
       expect(result.message, contains('Server refused MCCP2'));
     });
 

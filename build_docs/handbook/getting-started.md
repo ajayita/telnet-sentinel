@@ -19,8 +19,10 @@ dart pub get
 Run the CLI tool using `dart run`:
 
 ```bash
-dart run bin/telnet_sentinel.dart [arguments]
+dart run bin/telnet_sentinel.dart [flags] <host> [port]
 ```
+
+For example, `dart run bin/telnet_sentinel.dart example.com 2323 --json`. See [Configuration](configuration.md) for all flags and exit codes.
 
 ## Development Commands
 
