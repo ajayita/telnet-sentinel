@@ -51,6 +51,57 @@ void main() {
       },
     );
 
+    test('NegotiationStateManager caps total replies across options', () {
+      final sentPackets = <Uint8List>[];
+      final manager = NegotiationStateManager(
+        onSend: (bytes) => sentPackets.add(bytes),
+      );
+
+      // Cycle through every option so no single option hits its own
+      // per-option limit; only the global cap can stop this.
+      for (int round = 0; round < 4; round++) {
+        for (int option = 0; option < 256; option++) {
+          manager.handleCommand([255, 251, option]); // WILL -> DO
+          manager.handleCommand([255, 252, option]); // WONT -> DONT
+        }
+      }
+
+      expect(sentPackets.length, NegotiationStateManager.maxRepliesPerSecond);
+    });
+
+    test('NegotiationStateManager rate-limits AYT replies', () {
+      final sentPackets = <Uint8List>[];
+      final manager = NegotiationStateManager(
+        onSend: (bytes) => sentPackets.add(bytes),
+      );
+
+      for (int i = 0; i < 1000; i++) {
+        manager.handleCommand([255, 246]); // AYT -> NOP
+      }
+
+      expect(
+        sentPackets.length,
+        NegotiationStateManager.maxRepliesPerOptionPerSecond,
+      );
+    });
+
+    test('An AYT flood does not starve option negotiation replies', () {
+      final sentPackets = <Uint8List>[];
+      final manager = NegotiationStateManager(
+        onSend: (bytes) => sentPackets.add(bytes),
+      );
+
+      for (int i = 0; i < 1000; i++) {
+        manager.handleCommand([255, 246]); // AYT -> NOP
+      }
+      sentPackets.clear();
+
+      manager.handleCommand([255, 251, 24]); // WILL TTYPE -> DO TTYPE
+      expect(sentPackets.map((p) => p.toList()), [
+        [255, 253, 24],
+      ]);
+    });
+
     test('Welcome-banner immunity in AytProbe', () async {
       final server = await RawServerSocket.bind(
         InternetAddress.loopbackIPv4,

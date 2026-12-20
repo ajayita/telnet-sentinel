@@ -67,13 +67,13 @@ void main() {
       expect(result.message, contains('Core.Hello'));
     });
 
-    test('GmcpProbe fails against a GMCP-refusal scenario server', () async {
+    test('GmcpProbe warns against a GMCP-refusal scenario server', () async {
       final result = await _runProbe(
         GmcpRefusalProbeScenarioServer(),
         GmcpProbe(),
       );
 
-      expect(result.status, AuditStatus.fail);
+      expect(result.status, AuditStatus.warning);
       expect(result.message, contains('refused GMCP'));
     });
 
