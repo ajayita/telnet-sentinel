@@ -28,7 +28,7 @@ This page provides guidance for known issues and debugging steps.
 
 ### 4. "Negotiation Loop Detected"
 - **Cause**: The server and Telnet Sentinel are repeatedly toggling the same option.
-- **Resolution**: The `NegotiationStateManager` uses the RFC 1143 Q-method to prevent this. If a loop still occurs, it may indicate a non-compliant server that ignores rejection signals (`WONT`/`DONT`). As a safeguard, Telnet Sentinel stops replying once it has sent 20 replies for one option, or 100 replies in total (AYT included), within a second.
+- **Resolution**: The `NegotiationStateManager` uses the RFC 1143 Q-method to prevent this. If a loop still occurs, it may indicate a non-compliant server that ignores rejection signals (`WONT`/`DONT`). As a safeguard, Telnet Sentinel stops replying once it has sent 20 replies for one option, or 100 option replies in total, within a second. Replies to AYT have their own separate limit of 20 per second.
 
 ### 5. Exit code 64
 - **Cause**: The command line was invalid: missing host, a port that is not a whole number from 1 to 65535, two different ports given, or an unknown flag.
