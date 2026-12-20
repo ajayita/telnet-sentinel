@@ -68,6 +68,10 @@ Verify argument parsing, exit codes, JSON error output and colour handling by ca
 - `test/cli/cli_test.dart`
 - `test/version_test.dart` (package version matches `pubspec.yaml`)
 
+### 8. Process Tests
+Run the real CLI as a separate process, for behaviour that only shows up outside the test runner.
+- `test/process/broken_pipe_test.dart`: writing to a closed pipe exits with 141 and no stack trace (Linux and macOS only).
+
 ## Running Tests
 
 Run the full suite:
