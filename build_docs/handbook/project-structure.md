@@ -17,8 +17,7 @@ This page describes the repository layout and the responsibilities of major fold
 ├── build_docs/           # Project documentation source hub.
 │   ├── handbook/         # Authoritative developer handbook.
 │   ├── adr/              # Architecture Decision Records.
-│   ├── working-notes/    # Exploratory and planning notes.
-│   └── superpowers/      # Detailed implementation plans.
+│   └── working-notes/    # Exploratory and planning notes.
 ├── lib/                  # Core framework library.
 │   ├── telnet_sentinel.dart # Public library entry point.
 │   └── src/              # Internal implementation files.

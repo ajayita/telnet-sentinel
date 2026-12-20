@@ -137,7 +137,9 @@ void _printReport(AuditReport report) {
     final statusLabel = _getStatusLabel(result.status);
     final latencyStr = '${result.latency.inMilliseconds}ms';
     print('$statusLabel [${result.probeName}] ($latencyStr) ${result.message}');
-    if (result.status == AuditStatus.fail && result.rawBytesExchanged != null && result.rawBytesExchanged!.isNotEmpty) {
+    if (result.status == AuditStatus.fail &&
+        result.rawBytesExchanged != null &&
+        result.rawBytesExchanged!.isNotEmpty) {
       print('      Raw Bytes Exchanged: ${result.rawBytesExchanged}');
     }
   }
