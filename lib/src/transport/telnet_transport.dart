@@ -11,6 +11,14 @@ class TelnetTransport {
   final List<int> _pendingBytes = [];
   final List<int> _rawBytesExchanged = [];
 
+  /// Bytes accepted by [write] that the socket has not taken yet.
+  /// `RawSocket.write` may take only part of a buffer (always so on Windows
+  /// while a previous write is in flight); the rest is sent on the next
+  /// write event, in order.
+  final List<int> _outgoing = [];
+  int _outgoingSent = 0; // How much of [_outgoing] the socket has taken.
+  bool _closed = false;
+
   bool _isDecompressing = false;
   ByteConversionSink? _decompressorSink;
   bool _isProcessing = false;
@@ -66,8 +74,32 @@ class TelnetTransport {
         _onError(e);
         close();
       }
+    } else if (event == RawSocketEvent.write) {
+      _flushOutgoing();
     } else if (event == RawSocketEvent.readClosed) {
       _onDone();
+    }
+  }
+
+  void _flushOutgoing() {
+    if (_closed) return;
+    try {
+      while (_outgoingSent < _outgoing.length) {
+        final written = _socket.write(_outgoing, _outgoingSent);
+        if (written <= 0) break;
+        _outgoingSent += written;
+      }
+      final pending = _outgoingSent < _outgoing.length;
+      if (!pending) {
+        _outgoing.clear();
+        _outgoingSent = 0;
+      }
+      // The socket raises a write event when it can take more data.
+      _socket.writeEventsEnabled = pending;
+    } catch (e) {
+      _outgoing.clear();
+      _outgoingSent = 0;
+      _onError(e);
     }
   }
 
@@ -212,6 +244,9 @@ class TelnetTransport {
   }
 
   Future<void> close() async {
+    _closed = true;
+    _outgoing.clear();
+    _outgoingSent = 0;
     try {
       _decompressorSink?.close();
     } catch (_) {}
@@ -225,9 +260,13 @@ class TelnetTransport {
     }
   }
 
+  /// Queues [bytes] for sending. Every byte is delivered, in order, even
+  /// when the socket accepts only part of a write at a time.
   void write(List<int> bytes) {
+    if (_closed) return;
     _rawBytesExchanged.addAll(bytes);
-    _socket.write(bytes);
+    _outgoing.addAll(bytes);
+    _flushOutgoing();
   }
 
   void _startDecompression() {

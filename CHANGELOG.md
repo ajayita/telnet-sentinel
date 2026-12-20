@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An invalid port (`--port abc`, `0`, `70000`) is now rejected with an error instead of silently falling back to port 23.
 - Conflicting positional and `--port` values, and extra positional arguments, are rejected instead of ignored.
 - Error messages now go to stderr instead of stdout.
+- `TelnetTransport.write` no longer drops bytes when the socket accepts only part of a write. Unsent bytes are now queued and sent in order once the socket can take more. Large or rapid writes could previously lose data, especially on Windows.
 
 ### Removed
 
