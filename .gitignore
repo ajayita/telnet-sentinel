@@ -1,15 +1,13 @@
-# Dart
+# Dart build output and tool state
 .dart_tool/
-.packages
-.pub/
 build/
 coverage/
 
-# Generated docs
-#doc/api/
-
-# Pub
-pubspec.lock
+# Machine-local Dart/IDE caches (never commit these)
+.pub-cache/
+.dartServer/
+.dart-tool/
+.local/
 
 # IDEs
 .idea/
@@ -20,10 +18,8 @@ pubspec.lock
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs and temporary files
 *.log
-
-# Temporary files
 *.tmp
 *.temp
 
