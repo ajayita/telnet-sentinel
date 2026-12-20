@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - Stopped tracking ~13,800 machine-local files that were committed by accident (`.pub-cache/`, `.local/`, `.dartServer/`, `.dart-tool/`): duplicated package caches, analyzer state and a Dart telemetry client ID. These are now ignored.
+- Removed AI working files that were not project documentation: `audit_report.md`, `telnet-sentinel-audit-prompt.md` and `build_docs/superpowers/` (old implementation plans and specs).
 
 ### Fixed
 
