@@ -9,15 +9,13 @@ This page describes the repository layout and the responsibilities of major fold
 ├── AGENTS.md             # Root instructions for AI assistants.
 ├── README.md             # Public entry point and project overview.
 ├── CHANGELOG.md          # Record of changes and milestones.
-├── TODO.md               # Tracking of implementation progress (Phase 1-7 COMPLETE).
 ├── pubspec.yaml          # Project metadata and dependencies.
 ├── bin/                  # Application entry points.
 │   ├── telnet_sentinel.dart # Main CLI wrapper.
 │   └── AGENTS.md         # CLI-specific agent instructions.
 ├── build_docs/           # Project documentation source hub.
 │   ├── handbook/         # Authoritative developer handbook.
-│   ├── adr/              # Architecture Decision Records.
-│   └── working-notes/    # Exploratory and planning notes.
+│   └── adr/              # Architecture Decision Records.
 ├── lib/                  # Core framework library.
 │   ├── telnet_sentinel.dart # Public library entry point.
 │   └── src/              # Internal implementation files.

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- ADR-0004 and ADR-0005 (remediation logs from two AI-assisted audits) are marked Superseded by the new ADR-0007, which states just the lasting architecture decisions: public entry point, `TelnetAuditor` facade, headless library, errors as results, one connection per probe, RFC 1143 negotiation, bounded input handling.
+- ADR-0001 amended: its paths now point at `build_docs/`, and it no longer lists a working-notes folder.
 - Rewrote the README. Its links pointed at `docs/` paths that do not exist, its library example imported paths that no longer exist, and its install instructions were not usable. Every command and code sample in it has now been run.
 - **Behaviour change:** a server that explicitly refuses the optional MCCP2 or GMCP extensions (`WONT`) now gets a `warning` instead of a `fail`, so it no longer fails the audit or sets exit code 1. Timeouts and broken negotiation still fail. See ADR-0006.
 - The CLI now accepts the port positionally (`telnet_sentinel <host> [port]`), as the README documents. Previously a positional port was silently ignored and port 23 was audited.
@@ -37,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Deleted `TODO.md` (a checklist with every phase complete) and the unused `build_docs/working-notes/` folder.
+- Removed AI-generated audit and planning files (`audit_report.md`, `telnet-sentinel-audit-prompt.md`, `build_docs/superpowers/`, `docs/superpowers/`) from all of git history, not just the current tree.
 - Stopped tracking ~13,800 machine-local files that were committed by accident (`.pub-cache/`, `.local/`, `.dartServer/`, `.dart-tool/`): duplicated package caches, analyzer state and a Dart telemetry client ID. These are now ignored.
 - Removed AI working files that were not project documentation: `audit_report.md`, `telnet-sentinel-audit-prompt.md` and `build_docs/superpowers/` (old implementation plans and specs).
 

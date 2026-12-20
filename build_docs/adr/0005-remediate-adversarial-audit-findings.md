@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR-0007](0007-core-library-architecture.md).
+
+> This is a historical remediation log from an AI-assisted code audit. The lasting decisions in it are restated in ADR-0007; the individual fixes are recorded in `CHANGELOG.md`. Some details below no longer match the code.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted (amended 2026-12-20: paths updated to `build_docs/`, and the working-notes folder removed).
 
 ## Context
 
@@ -15,9 +15,12 @@ We are adopting a functionally lossless, lightweight documentation architecture:
 1.  **README.md**: Entry point and orientation.
 2.  **CHANGELOG.md**: Record of completed changes.
 3.  **AGENTS.md**: Instructions and conventions for AI assistants.
-4.  **docs/handbook/**: Authoritative current system explanation.
-5.  **docs/adr/**: Durable record of significant design decisions.
-6.  **docs/working-notes/**: Non-authoritative scratch space for research and planning.
+4.  **build_docs/handbook/**: Authoritative current system explanation.
+5.  **build_docs/adr/**: Durable record of significant design decisions.
+
+The `docs/` folder is reserved for the published GitHub Pages site.
+
+**Amendment (2026-12-20):** The original decision also included a `docs/working-notes/` scratch folder. It was never used for anything but AI-generated plans, which were deleted, so the folder was removed. Work in progress belongs in issues or pull requests; finished thinking goes into the handbook or an ADR.
 
 ## Alternatives Considered
 

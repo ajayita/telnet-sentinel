@@ -35,17 +35,17 @@ Running the CLI end to end exposed behaviour that made it unreliable for scripts
 4. **Colour follows the environment:** on for a terminal, off when piped or when `NO_COLOR` is set, and overridable with `--color` / `--no-color`.
 5. **Single version source:** `lib/src/version.dart`, guarded by `test/version_test.dart`, which fails if it differs from `pubspec.yaml`.
 6. **CLI logic lives in `lib/src/cli/cli.dart`** as `runCli()`, which takes its output sinks, terminal status and environment as parameters so it can be tested in-process. `bin/telnet_sentinel.dart` only wires in the real `stdout`, `stderr` and `Platform.environment`. This follows `bin/AGENTS.md`.
-7. **Global reply cap:** `NegotiationStateManager` keeps the per-option limit (`maxRepliesPerOptionPerSecond = 20`) and adds a cap on all option replies (`maxRepliesPerSecond = 100`). AYT replies, previously unlimited, get their own budget of 20 per second and are kept out of the global cap, so a peer flooding AYT cannot starve real option negotiation. Windows are timed with a monotonic `Stopwatch` instead of `DateTime.now()`. Rate-limited replies are still dropped silently, as in ADR-0005.
+7. **Global reply cap:** `NegotiationStateManager` keeps the per-option limit (`maxRepliesPerOptionPerSecond = 20`) and adds a cap on all option replies (`maxRepliesPerSecond = 100`). AYT replies, previously unlimited, get their own budget of 20 per second and are kept out of the global cap, so a peer flooding AYT cannot starve real option negotiation. Windows are timed with a monotonic `Stopwatch` instead of `DateTime.now()`. Rate-limited replies are still dropped silently, as before.
 
 ## Alternatives Considered
 
 - **A separate `skip` status for refusals.** More precise, but it adds a new value to the public `AuditStatus` enum and to the JSON report. `warning` already means "not a defect, but worth knowing", so the narrower change was chosen.
-- **Throwing `TelnetProtocolException` when the rate limit trips** (as proposed in closed PR #2). Rejected for now: it would turn a defensive measure into a probe failure path, and ADR-0005 chose silent dropping.
+- **Throwing `TelnetProtocolException` when the rate limit trips** (as proposed in closed PR #2). Rejected for now: it would turn a defensive measure into a probe failure path, and the existing limiter drops silently.
 - **Reading the version from `pubspec.yaml` at runtime.** Not possible in a compiled executable, where `pubspec.yaml` is not available.
 
 ## Consequences
 
 - Scripts can distinguish "audit found problems" (1) from "you called it wrong" (64) and "the tool broke" (70).
 - **Behaviour change:** servers that refuse MCCP2/GMCP now pass with warnings (exit 0) where they previously exited 1. Consumers that relied on those failures must inspect the `warning` results instead.
-- ADR-0005 states the per-option limit as "5 or more transitions"; the implemented value was, and remains, 20. This ADR records the actual values.
+- The superseded ADR-0005 stated the per-option limit as "5 or more transitions"; the implemented value was, and remains, 20. This ADR records the actual values.
 - Bumping the version requires editing both `pubspec.yaml` and `lib/src/version.dart`; the test catches a mismatch.
